@@ -1,60 +1,60 @@
-ТЕМА 1. GENERIC
-ДЗ.4 — Generic Stack (Стек)
+ТЕМА 2. РОБОТА З ФАЙЛАМИ
+ДЗ.4 — Поиск слова в файле
 
 УСЛОВИЕ:
-Створіть generic-клас Стека. Реалізуйте стандартні методи та властивості:
-pop; push; peek; count.
+Програма повинна шукати задане слово у файлі, показувати рядки та позиції збігів, рахувати кількість входжень, а також шукати слово у зворотному порядку.
 
 КОД C#:
 using System;
-using System.Collections.Generic;
-
-class MyStack<T>
-{
-    private List<T> items = new List<T>();
-
-    public int Count
-    {
-        get { return items.Count; }
-    }
-
-    public void Push(T item)
-    {
-        items.Add(item);
-    }
-
-    public T Pop()
-    {
-        if (items.Count == 0)
-            throw new InvalidOperationException("Stack is empty!");
-
-        T item = items[items.Count - 1];
-        items.RemoveAt(items.Count - 1);
-        return item;
-    }
-
-    public T Peek()
-    {
-        if (items.Count == 0)
-            throw new InvalidOperationException("Stack is empty!");
-
-        return items[items.Count - 1];
-    }
-}
+using System.IO;
+using System.Text.RegularExpressions;
 
 class Program
 {
+    static void SearchWord(string[] lines, string word)
+    {
+        int count = 0;
+        string pattern = @"\b" + Regex.Escape(word) + @"\b";
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            MatchCollection matches = Regex.Matches(
+                lines[i], pattern, RegexOptions.IgnoreCase);
+
+            foreach (Match match in matches)
+            {
+                count++;
+                Console.WriteLine("Line: " + (i + 1) + ", position: " + (match.Index + 1));
+            }
+        }
+
+        Console.WriteLine("Total found: " + count);
+    }
+
     static void Main()
     {
-        MyStack<int> stack = new MyStack<int>();
+        Console.WriteLine("Enter file path:");
+        string path = Console.ReadLine();
 
-        stack.Push(10);
-        stack.Push(20);
-        stack.Push(30);
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("File not found!");
+            return;
+        }
 
-        Console.WriteLine("Count: " + stack.Count);
-        Console.WriteLine("Peek: " + stack.Peek());
-        Console.WriteLine("Pop: " + stack.Pop());
-        Console.WriteLine("Count: " + stack.Count);
+        string[] lines = File.ReadAllLines(path);
+
+        Console.WriteLine("Enter word:");
+        string word = Console.ReadLine();
+
+        Console.WriteLine("Search normal word:");
+        SearchWord(lines, word);
+
+        char[] chars = word.ToCharArray();
+        Array.Reverse(chars);
+        string reverseWord = new string(chars);
+
+        Console.WriteLine("Search reverse word: " + reverseWord);
+        SearchWord(lines, reverseWord);
     }
 }

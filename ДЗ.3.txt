@@ -1,34 +1,41 @@
-ТЕМА 1. GENERIC
-ДЗ.3 — Сумма элементов массива
+ТЕМА 2. РОБОТА З ФАЙЛАМИ
+ДЗ.3 — Разделение чётных и нечётных чисел
 
 УСЛОВИЕ:
-Створіть generic-версію методу пошуку суми елементів у масиві.
+Додаток генерує 10000 випадкових цілих чисел. Парні числа потрібно зберегти в один файл, непарні — в інший. Показати статистику для кожного файлу.
 
 КОД C#:
 using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 
 class Program
 {
-    static dynamic Sum<T>(T[] array)
-    {
-        dynamic sum = 0;
-
-        foreach (T item in array)
-        {
-            sum += (dynamic)item;
-        }
-
-        return sum;
-    }
-
     static void Main()
     {
-        int[] numbers = { 1, 2, 3, 4, 5 };
-        double[] numbers2 = { 1.5, 2.5, 3.5 };
+        Random random = new Random();
+        List<int> even = new List<int>();
+        List<int> odd = new List<int>();
 
-        Console.WriteLine("Integer sum: " + Sum(numbers));
-        Console.WriteLine("Double sum: " + Sum(numbers2));
+        for (int i = 0; i < 10000; i++)
+        {
+            int number = random.Next(1, 1000);
+
+            if (number % 2 == 0)
+                even.Add(number);
+            else
+                odd.Add(number);
+        }
+
+        File.WriteAllLines("even.txt", even.Select(x => x.ToString()));
+        File.WriteAllLines("odd.txt", odd.Select(x => x.ToString()));
+
+        Console.WriteLine("EVEN FILE");
+        Console.WriteLine("Count: " + even.Count);
+        Console.WriteLine("Sum: " + even.Sum());
+        Console.WriteLine("ODD FILE");
+        Console.WriteLine("Count: " + odd.Count);
+        Console.WriteLine("Sum: " + odd.Sum());
     }
 }
-
-Примечание: метод подходит для числовых типов, которые поддерживают сложение.

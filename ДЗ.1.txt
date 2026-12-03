@@ -1,30 +1,28 @@
-ТЕМА 1. GENERIC
-ДЗ.1 — Максимум из трёх чисел
+ТЕМА 2. РОБОТА З ФАЙЛАМИ
+ДЗ.1 — Просмотр содержимого файла
 
 УСЛОВИЕ:
-Створіть generic-версію методу обчислення максимуму з трьох чисел.
+Користувач вводить шлях до файлу. Якщо файл існує, його вміст відображається на екран. Якщо файлу не існує, показати повідомлення про помилку.
 
 КОД C#:
 using System;
+using System.IO;
 
 class Program
 {
-    static T Max<T>(T a, T b, T c) where T : IComparable<T>
-    {
-        T max = a;
-
-        if (b.CompareTo(max) > 0)
-            max = b;
-
-        if (c.CompareTo(max) > 0)
-            max = c;
-
-        return max;
-    }
-
     static void Main()
     {
-        Console.WriteLine(Max(10, 25, 15));
-        Console.WriteLine(Max(2.5, 8.7, 4.3));
+        Console.WriteLine("Enter file path:");
+        string path = Console.ReadLine();
+
+        if (File.Exists(path))
+        {
+            string text = File.ReadAllText(path);
+            Console.WriteLine(text);
+        }
+        else
+        {
+            Console.WriteLine("File not found!");
+        }
     }
 }

@@ -1,60 +1,59 @@
-ТЕМА 1. GENERIC
-ДЗ.5 — Generic Queue (Очередь)
+ТЕМА 2. РОБОТА З ФАЙЛАМИ
+ДЗ.5 — Статистика текста в файле
 
 УСЛОВИЕ:
-Створіть generic-клас Черга. Реалізуйте стандартні методи та властивості:
-enqueue; dequeue; peek; count.
+Користувач вводить шлях до файлу. Показати кількість речень, великих і маленьких літер, голосних і приголосних букв та цифр.
 
 КОД C#:
 using System;
-using System.Collections.Generic;
-
-class MyQueue<T>
-{
-    private List<T> items = new List<T>();
-
-    public int Count
-    {
-        get { return items.Count; }
-    }
-
-    public void Enqueue(T item)
-    {
-        items.Add(item);
-    }
-
-    public T Dequeue()
-    {
-        if (items.Count == 0)
-            throw new InvalidOperationException("Queue is empty!");
-
-        T item = items[0];
-        items.RemoveAt(0);
-        return item;
-    }
-
-    public T Peek()
-    {
-        if (items.Count == 0)
-            throw new InvalidOperationException("Queue is empty!");
-
-        return items[0];
-    }
-}
+using System.IO;
 
 class Program
 {
     static void Main()
     {
-        MyQueue<int> queue = new MyQueue<int>();
+        Console.WriteLine("Enter file path:");
+        string path = Console.ReadLine();
 
-        queue.Enqueue(10);
-        queue.Enqueue(20);
-        queue.Enqueue(30);
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("File not found!");
+            return;
+        }
 
-        Console.WriteLine("Count: " + queue.Count);
-        Console.WriteLine("Peek: " + queue.Peek());
-        Console.WriteLine("Dequeue: " + queue.Dequeue());
-        Console.WriteLine("Count: " + queue.Count);
+        string text = File.ReadAllText(path);
+        string vowelsList = "aeiouаеёиоуыэюяіїє";
+
+        int sentences = 0;
+        int upper = 0;
+        int lower = 0;
+        int vowels = 0;
+        int consonants = 0;
+        int digits = 0;
+
+        foreach (char c in text)
+        {
+            if (c == '.' || c == '!' || c == '?')
+                sentences++;
+
+            if (char.IsUpper(c)) upper++;
+            if (char.IsLower(c)) lower++;
+            if (char.IsDigit(c)) digits++;
+
+            if (char.IsLetter(c))
+            {
+                if (vowelsList.Contains(char.ToLower(c)))
+                    vowels++;
+                else
+                    consonants++;
+            }
+        }
+
+        Console.WriteLine("Sentences: " + sentences);
+        Console.WriteLine("Uppercase letters: " + upper);
+        Console.WriteLine("Lowercase letters: " + lower);
+        Console.WriteLine("Vowels: " + vowels);
+        Console.WriteLine("Consonants: " + consonants);
+        Console.WriteLine("Digits: " + digits);
     }
 }
