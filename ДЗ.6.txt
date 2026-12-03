@@ -1,0 +1,49 @@
+ТЕМА 1. GENERIC
+ДЗ.6 — FilterByTwoCriteria
+
+УСЛОВИЕ:
+Створіть generic метод FilterByTwoCriteria, який приймає колекцію елементів і два предикати. Метод повертає нову колекцію, яка містить тільки елементи, що задовольняють обом предикатам. Покажіть роботу методу на кількох типах даних.
+
+КОД C#:
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static List<T> FilterByTwoCriteria<T>(
+        List<T> items,
+        Func<T, bool> first,
+        Func<T, bool> second)
+    {
+        return items.Where(x => first(x) && second(x)).ToList();
+    }
+
+    static void Main()
+    {
+        List<int> numbers = new List<int> { 5, 10, 15, 20, 25, 30 };
+
+        var numberResult = FilterByTwoCriteria(
+            numbers,
+            x => x > 10,
+            x => x % 2 == 0);
+
+        Console.WriteLine("Numbers:");
+        foreach (var item in numberResult)
+            Console.WriteLine(item);
+
+        List<string> names = new List<string>
+        {
+            "Alex", "Boris", "Andrew", "Bob", "Anna"
+        };
+
+        var nameResult = FilterByTwoCriteria(
+            names,
+            x => x.Length > 3,
+            x => x.StartsWith("A"));
+
+        Console.WriteLine("Names:");
+        foreach (var item in nameResult)
+            Console.WriteLine(item);
+    }
+}
