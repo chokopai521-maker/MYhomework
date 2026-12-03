@@ -1,46 +1,63 @@
-ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
-ДЗ.2 — Поиск и замена слова
+ТЕМА 5. LINQ — ФІРМИ ТА СПІВРОБІТНИКИ
+ДЗ.2 — Те же запросы с использованием методов расширения
 
 УСЛОВИЕ:
-Користувач вводить слово для пошуку у файлі та слово для заміни. Потрібно замінити всі входження та показати статистику.
+Реалізувати запити з першого завдання з використанням синтаксису методів розширення.
 
 КОД C#:
 using System;
-using System.IO;
-using System.Text.RegularExpressions;
+using System.Linq;
+
+class Firm
+{
+    public string Name;
+    public DateTime Date;
+    public string Business;
+    public string Director;
+    public int Employees;
+    public string Address;
+
+    public Firm(string name, DateTime date, string business, string director, int employees, string address)
+    {
+        Name = name;
+        Date = date;
+        Business = business;
+        Director = director;
+        Employees = employees;
+        Address = address;
+    }
+}
 
 class Program
 {
+    static void Show(string title, Firm[] result)
+    {
+        Console.WriteLine("\n" + title);
+        foreach (var f in result)
+            Console.WriteLine(f.Name);
+    }
+
     static void Main()
     {
-        string path = "text.txt";
-
-        if (!File.Exists(path))
+        Firm[] firms =
         {
-            Console.WriteLine("File not found: text.txt");
-            return;
-        }
+            new Firm("Food Company", DateTime.Today.AddYears(-3), "Marketing", "John White", 150, "London"),
+            new Firm("White House", DateTime.Today.AddYears(-1), "IT", "Mike Black", 250, "Paris"),
+            new Firm("Black Food", DateTime.Today.AddDays(-123), "Marketing", "Tom Black", 90, "London"),
+            new Firm("Tech Company", DateTime.Today.AddYears(-4), "IT", "David White", 350, "Berlin"),
+            new Firm("White Food", DateTime.Today.AddYears(-3), "Marketing", "James Black", 200, "London")
+        };
 
-        Console.WriteLine("Enter word to find:");
-        string find = Console.ReadLine();
-
-        Console.WriteLine("Enter new word:");
-        string replace = Console.ReadLine();
-
-        if (string.IsNullOrEmpty(find))
-        {
-            Console.WriteLine("Search word cannot be empty!");
-            return;
-        }
-
-        string text = File.ReadAllText(path);
-        string pattern = @"\b" + Regex.Escape(find) + @"\b";
-        int count = Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;
-
-        string result = Regex.Replace(text, pattern, replace, RegexOptions.IgnoreCase);
-        File.WriteAllText("result.txt", result);
-
-        Console.WriteLine("Replacements: " + count);
-        Console.WriteLine("Result saved to result.txt");
+        Show("All firms", firms.Select(f => f).ToArray());
+        Show("Food", firms.Where(f => f.Name.Contains("Food", StringComparison.OrdinalIgnoreCase)).ToArray());
+        Show("Marketing", firms.Where(f => f.Business == "Marketing").ToArray());
+        Show("Marketing or IT", firms.Where(f => f.Business == "Marketing" || f.Business == "IT").ToArray());
+        Show("More than 100 employees", firms.Where(f => f.Employees > 100).ToArray());
+        Show("From 100 to 300 employees", firms.Where(f => f.Employees >= 100 && f.Employees <= 300).ToArray());
+        Show("London", firms.Where(f => f.Address.Contains("London", StringComparison.OrdinalIgnoreCase)).ToArray());
+        Show("Director White", firms.Where(f => f.Director.Split(' ').Last() == "White").ToArray());
+        Show("Older than 2 years", firms.Where(f => f.Date < DateTime.Today.AddYears(-2)).ToArray());
+        Show("123 days", firms.Where(f => (DateTime.Today - f.Date.Date).Days == 123).ToArray());
+        Show("Director Black and name contains White", firms.Where(f => f.Director.Split(' ').Last() == "Black" && f.Name.Contains("White", StringComparison.OrdinalIgnoreCase)).ToArray());
     }
 }

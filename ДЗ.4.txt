@@ -1,33 +1,39 @@
-ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
-ДЗ.4 — Переворот содержимого файла
+ТЕМА 5. LINQ — ФІРМИ ТА СПІВРОБІТНИКИ
+ДЗ.4 — Сортировка чисел по сумме цифр
 
 УСЛОВИЕ:
-Користувач вводить шлях до файлу. Потрібно перевернути весь вміст файлу та записати його в новий файл.
+Для масиву цілих реалізувати сортування за сумою цифр числа: за зростанням і за спаданням.
 
 КОД C#:
 using System;
-using System.IO;
+using System.Linq;
 
 class Program
 {
-    static void Main()
+    static int SumDigits(int number)
     {
-        Console.WriteLine("Enter file path:");
-        string path = Console.ReadLine();
+        long value = Math.Abs((long)number);
+        int sum = 0;
 
-        if (!File.Exists(path))
+        while (value > 0)
         {
-            Console.WriteLine("File not found!");
-            return;
+            sum += (int)(value % 10);
+            value /= 10;
         }
 
-        string text = File.ReadAllText(path);
-        char[] chars = text.ToCharArray();
-        Array.Reverse(chars);
+        return sum;
+    }
 
-        string result = new string(chars);
-        File.WriteAllText("reversed.txt", result);
+    static void Main()
+    {
+        int[] numbers = { 121, 75, 81, 45, 99, 12, 100 };
 
-        Console.WriteLine("Reversed file saved to reversed.txt");
+        Console.WriteLine("Ascending by sum of digits:");
+        foreach (var x in numbers.OrderBy(x => SumDigits(x)))
+            Console.WriteLine(x + " (sum: " + SumDigits(x) + ")");
+
+        Console.WriteLine("Descending by sum of digits:");
+        foreach (var x in numbers.OrderByDescending(x => SumDigits(x)))
+            Console.WriteLine(x + " (sum: " + SumDigits(x) + ")");
     }
 }

@@ -1,48 +1,73 @@
-ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
-ДЗ.3 — Программа «Модератор»
+ТЕМА 5. LINQ — ФІРМИ ТА СПІВРОБІТНИКИ
+ДЗ.3 — Фирмы и сотрудники
 
 УСЛОВИЕ:
-Користувач вводить шлях до файлу з текстом і до файлу зі словами для модерації. Усі знайдені слова потрібно замінити на зірочки, зберігши довжину слова.
+Додати клас Employee з ПІБ, посадою, телефоном, Email та зарплатою. Додати співробітників до фірм і виконати всі запити з умови.
 
 КОД C#:
 using System;
-using System.IO;
-using System.Text.RegularExpressions;
+using System.Linq;
+using System.Collections.Generic;
+
+class Employee
+{
+    public string Name;
+    public string Position;
+    public string Phone;
+    public string Email;
+    public double Salary;
+
+    public Employee(string name, string position, string phone, string email, double salary)
+    {
+        Name = name;
+        Position = position;
+        Phone = phone;
+        Email = email;
+        Salary = salary;
+    }
+}
+
+class Firm
+{
+    public string Name;
+    public List<Employee> Employees = new List<Employee>();
+
+    public Firm(string name)
+    {
+        Name = name;
+    }
+}
 
 class Program
 {
     static void Main()
     {
-        Console.WriteLine("Enter text file path:");
-        string textPath = Console.ReadLine();
+        Firm firm1 = new Firm("Food Company");
+        firm1.Employees.Add(new Employee("Lionel Messi", "Manager", "231234", "lionel@gmail.com", 3000));
+        firm1.Employees.Add(new Employee("John White", "Worker", "451234", "john@gmail.com", 1500));
 
-        Console.WriteLine("Enter bad words file path:");
-        string wordsPath = Console.ReadLine();
+        Firm firm2 = new Firm("Tech Company");
+        firm2.Employees.Add(new Employee("Lionel Brown", "Manager", "239876", "lionel@outlook.com", 4000));
+        firm2.Employees.Add(new Employee("David Black", "Worker", "551234", "david@gmail.com", 2000));
 
-        if (!File.Exists(textPath) || !File.Exists(wordsPath))
-        {
-            Console.WriteLine("File not found!");
-            return;
-        }
+        Firm[] firms = { firm1, firm2 };
 
-        string text = File.ReadAllText(textPath);
-        string badText = File.ReadAllText(wordsPath);
-        MatchCollection words = Regex.Matches(badText, @"[\p{L}\p{N}_]+");
-        int count = 0;
+        Console.WriteLine("Employees of Food Company:");
+        foreach (var e in firm1.Employees) Console.WriteLine(e.Name);
 
-        foreach (Match item in words)
-        {
-            string word = item.Value;
-            string stars = new string('*', word.Length);
-            string pattern = @"\b" + Regex.Escape(word) + @"\b";
+        Console.WriteLine("Salary more than 2000 in Food Company:");
+        foreach (var e in firm1.Employees.Where(e => e.Salary > 2000)) Console.WriteLine(e.Name);
 
-            count += Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;
-            text = Regex.Replace(text, pattern, stars, RegexOptions.IgnoreCase);
-        }
+        Console.WriteLine("Managers of all firms:");
+        foreach (var e in firms.SelectMany(f => f.Employees).Where(e => e.Position == "Manager")) Console.WriteLine(e.Name);
 
-        File.WriteAllText("result.txt", text);
+        Console.WriteLine("Phone starts with 23:");
+        foreach (var e in firms.SelectMany(f => f.Employees).Where(e => e.Phone.StartsWith("23"))) Console.WriteLine(e.Name);
 
-        Console.WriteLine("Words replaced: " + count);
-        Console.WriteLine("Result saved to result.txt");
+        Console.WriteLine("Email starts with di:");
+        foreach (var e in firms.SelectMany(f => f.Employees).Where(e => e.Email.StartsWith("di", StringComparison.OrdinalIgnoreCase))) Console.WriteLine(e.Name);
+
+        Console.WriteLine("Name is Lionel:");
+        foreach (var e in firms.SelectMany(f => f.Employees).Where(e => e.Name.Split(' ')[0] == "Lionel")) Console.WriteLine(e.Name);
     }
 }

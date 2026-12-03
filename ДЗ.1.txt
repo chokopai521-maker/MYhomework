@@ -1,67 +1,78 @@
-ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
-ДЗ.1 — Простые числа и числа Фибоначчи
+ТЕМА 5. LINQ — ФІРМИ ТА СПІВРОБІТНИКИ
+ДЗ.1 — Запросы для массива фирм
 
 УСЛОВИЕ:
-Додаток генерує 100 цілих чисел. Потрібно записати прості числа в один файл, а числа Фібоначчі — в інший. Показати статистику.
+Створити тип Firm: назва, дата заснування, профіль бізнесу, ПІБ директора, кількість співробітників, адреса. Реалізувати всі запити з умови.
 
 КОД C#:
 using System;
-using System.IO;
-using System.Collections.Generic;
 using System.Linq;
+
+class Firm
+{
+    public string Name;
+    public DateTime Date;
+    public string Business;
+    public string Director;
+    public int Employees;
+    public string Address;
+
+    public Firm(string name, DateTime date, string business, string director, int employees, string address)
+    {
+        Name = name;
+        Date = date;
+        Business = business;
+        Director = director;
+        Employees = employees;
+        Address = address;
+    }
+}
 
 class Program
 {
-    static bool IsPrime(int number)
-    {
-        if (number < 2)
-            return false;
-
-        for (int i = 2; i <= Math.Sqrt(number); i++)
-        {
-            if (number % i == 0)
-                return false;
-        }
-
-        return true;
-    }
-
-    static bool IsFibonacci(int number)
-    {
-        if (number == 0)
-            return true;
-
-        int a = 0;
-        int b = 1;
-
-        while (b < number)
-        {
-            int temp = a + b;
-            a = b;
-            b = temp;
-        }
-
-        return b == number;
-    }
-
     static void Main()
     {
-        Random random = new Random();
-        List<int> prime = new List<int>();
-        List<int> fibonacci = new List<int>();
-
-        for (int i = 0; i < 100; i++)
+        Firm[] firms =
         {
-            int number = random.Next(0, 1000);
+            new Firm("Food Company", DateTime.Today.AddYears(-3), "Marketing", "John White", 150, "London"),
+            new Firm("White House", DateTime.Today.AddYears(-1), "IT", "Mike Black", 250, "Paris"),
+            new Firm("Black Food", DateTime.Today.AddDays(-123), "Marketing", "Tom Black", 90, "London"),
+            new Firm("Tech Company", DateTime.Today.AddYears(-4), "IT", "David White", 350, "Berlin"),
+            new Firm("White Food", DateTime.Today.AddYears(-3), "Marketing", "James Black", 200, "London")
+        };
 
-            if (IsPrime(number)) prime.Add(number);
-            if (IsFibonacci(number)) fibonacci.Add(number);
-        }
+        Console.WriteLine("All firms:");
+        foreach (var f in firms) Console.WriteLine(f.Name);
 
-        File.WriteAllLines("prime.txt", prime.Select(x => x.ToString()));
-        File.WriteAllLines("fibonacci.txt", fibonacci.Select(x => x.ToString()));
+        Console.WriteLine("Name contains Food:");
+        foreach (var f in firms.Where(f => f.Name.Contains("Food", StringComparison.OrdinalIgnoreCase))) Console.WriteLine(f.Name);
 
-        Console.WriteLine("Prime numbers: " + prime.Count);
-        Console.WriteLine("Fibonacci numbers: " + fibonacci.Count);
+        Console.WriteLine("Marketing:");
+        foreach (var f in firms.Where(f => f.Business == "Marketing")) Console.WriteLine(f.Name);
+
+        Console.WriteLine("Marketing or IT:");
+        foreach (var f in firms.Where(f => f.Business == "Marketing" || f.Business == "IT")) Console.WriteLine(f.Name);
+
+        Console.WriteLine("More than 100 employees:");
+        foreach (var f in firms.Where(f => f.Employees > 100)) Console.WriteLine(f.Name);
+
+        Console.WriteLine("From 100 to 300 employees:");
+        foreach (var f in firms.Where(f => f.Employees >= 100 && f.Employees <= 300)) Console.WriteLine(f.Name);
+
+        Console.WriteLine("London firms:");
+        foreach (var f in firms.Where(f => f.Address.Contains("London", StringComparison.OrdinalIgnoreCase))) Console.WriteLine(f.Name);
+
+        Console.WriteLine("Director surname is White:");
+        foreach (var f in firms.Where(f => f.Director.Split(' ').Last() == "White")) Console.WriteLine(f.Name);
+
+        Console.WriteLine("Founded more than 2 years ago:");
+        foreach (var f in firms.Where(f => f.Date < DateTime.Today.AddYears(-2))) Console.WriteLine(f.Name);
+
+        Console.WriteLine("Founded 123 days ago:");
+        foreach (var f in firms.Where(f => (DateTime.Today - f.Date.Date).Days == 123)) Console.WriteLine(f.Name);
+
+        Console.WriteLine("Director Black and firm name contains White:");
+        foreach (var f in firms.Where(f => f.Director.Split(' ').Last() == "Black" && f.Name.Contains("White", StringComparison.OrdinalIgnoreCase)))
+            Console.WriteLine(f.Name);
     }
 }
