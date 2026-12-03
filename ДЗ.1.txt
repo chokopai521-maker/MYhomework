@@ -1,28 +1,67 @@
-ТЕМА 2. РОБОТА З ФАЙЛАМИ
-ДЗ.1 — Просмотр содержимого файла
+ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
+ДЗ.1 — Простые числа и числа Фибоначчи
 
 УСЛОВИЕ:
-Користувач вводить шлях до файлу. Якщо файл існує, його вміст відображається на екран. Якщо файлу не існує, показати повідомлення про помилку.
+Додаток генерує 100 цілих чисел. Потрібно записати прості числа в один файл, а числа Фібоначчі — в інший. Показати статистику.
 
 КОД C#:
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 
 class Program
 {
+    static bool IsPrime(int number)
+    {
+        if (number < 2)
+            return false;
+
+        for (int i = 2; i <= Math.Sqrt(number); i++)
+        {
+            if (number % i == 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    static bool IsFibonacci(int number)
+    {
+        if (number == 0)
+            return true;
+
+        int a = 0;
+        int b = 1;
+
+        while (b < number)
+        {
+            int temp = a + b;
+            a = b;
+            b = temp;
+        }
+
+        return b == number;
+    }
+
     static void Main()
     {
-        Console.WriteLine("Enter file path:");
-        string path = Console.ReadLine();
+        Random random = new Random();
+        List<int> prime = new List<int>();
+        List<int> fibonacci = new List<int>();
 
-        if (File.Exists(path))
+        for (int i = 0; i < 100; i++)
         {
-            string text = File.ReadAllText(path);
-            Console.WriteLine(text);
+            int number = random.Next(0, 1000);
+
+            if (IsPrime(number)) prime.Add(number);
+            if (IsFibonacci(number)) fibonacci.Add(number);
         }
-        else
-        {
-            Console.WriteLine("File not found!");
-        }
+
+        File.WriteAllLines("prime.txt", prime.Select(x => x.ToString()));
+        File.WriteAllLines("fibonacci.txt", fibonacci.Select(x => x.ToString()));
+
+        Console.WriteLine("Prime numbers: " + prime.Count);
+        Console.WriteLine("Fibonacci numbers: " + fibonacci.Count);
     }
 }

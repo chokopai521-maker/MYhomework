@@ -1,41 +1,48 @@
-ТЕМА 2. РОБОТА З ФАЙЛАМИ
-ДЗ.3 — Разделение чётных и нечётных чисел
+ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
+ДЗ.3 — Программа «Модератор»
 
 УСЛОВИЕ:
-Додаток генерує 10000 випадкових цілих чисел. Парні числа потрібно зберегти в один файл, непарні — в інший. Показати статистику для кожного файлу.
+Користувач вводить шлях до файлу з текстом і до файлу зі словами для модерації. Усі знайдені слова потрібно замінити на зірочки, зберігши довжину слова.
 
 КОД C#:
 using System;
 using System.IO;
-using System.Collections.Generic;
-using System.Linq;
+using System.Text.RegularExpressions;
 
 class Program
 {
     static void Main()
     {
-        Random random = new Random();
-        List<int> even = new List<int>();
-        List<int> odd = new List<int>();
+        Console.WriteLine("Enter text file path:");
+        string textPath = Console.ReadLine();
 
-        for (int i = 0; i < 10000; i++)
+        Console.WriteLine("Enter bad words file path:");
+        string wordsPath = Console.ReadLine();
+
+        if (!File.Exists(textPath) || !File.Exists(wordsPath))
         {
-            int number = random.Next(1, 1000);
-
-            if (number % 2 == 0)
-                even.Add(number);
-            else
-                odd.Add(number);
+            Console.WriteLine("File not found!");
+            return;
         }
 
-        File.WriteAllLines("even.txt", even.Select(x => x.ToString()));
-        File.WriteAllLines("odd.txt", odd.Select(x => x.ToString()));
+        string text = File.ReadAllText(textPath);
+        string badText = File.ReadAllText(wordsPath);
+        MatchCollection words = Regex.Matches(badText, @"[\p{L}\p{N}_]+");
+        int count = 0;
 
-        Console.WriteLine("EVEN FILE");
-        Console.WriteLine("Count: " + even.Count);
-        Console.WriteLine("Sum: " + even.Sum());
-        Console.WriteLine("ODD FILE");
-        Console.WriteLine("Count: " + odd.Count);
-        Console.WriteLine("Sum: " + odd.Sum());
+        foreach (Match item in words)
+        {
+            string word = item.Value;
+            string stars = new string('*', word.Length);
+            string pattern = @"\b" + Regex.Escape(word) + @"\b";
+
+            count += Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;
+            text = Regex.Replace(text, pattern, stars, RegexOptions.IgnoreCase);
+        }
+
+        File.WriteAllText("result.txt", text);
+
+        Console.WriteLine("Words replaced: " + count);
+        Console.WriteLine("Result saved to result.txt");
     }
 }

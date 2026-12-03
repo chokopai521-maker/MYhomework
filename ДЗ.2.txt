@@ -1,36 +1,46 @@
-ТЕМА 2. РОБОТА З ФАЙЛАМИ
-ДЗ.2 — Сохранение и загрузка массива
+ТЕМА 3. РОБОТА З ФАЙЛАМИ — ПРОДОВЖЕННЯ
+ДЗ.2 — Поиск и замена слова
 
 УСЛОВИЕ:
-Користувач вводить значення елементів масиву з клавіатури. Додаток повинен дозволяти зберегти масив у файл та завантажити масив із файлу.
+Користувач вводить слово для пошуку у файлі та слово для заміни. Потрібно замінити всі входження та показати статистику.
 
 КОД C#:
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 
 class Program
 {
     static void Main()
     {
-        int[] numbers = new int[5];
+        string path = "text.txt";
 
-        Console.WriteLine("Enter 5 numbers:");
-        for (int i = 0; i < numbers.Length; i++)
+        if (!File.Exists(path))
         {
-            numbers[i] = int.Parse(Console.ReadLine());
+            Console.WriteLine("File not found: text.txt");
+            return;
         }
 
-        File.WriteAllLines("numbers.txt", Array.ConvertAll(numbers, x => x.ToString()));
-        Console.WriteLine("Array saved!");
+        Console.WriteLine("Enter word to find:");
+        string find = Console.ReadLine();
 
-        Console.WriteLine("Press Enter to load array from file.");
-        Console.ReadLine();
+        Console.WriteLine("Enter new word:");
+        string replace = Console.ReadLine();
 
-        string[] lines = File.ReadAllLines("numbers.txt");
-        int[] loaded = Array.ConvertAll(lines, int.Parse);
+        if (string.IsNullOrEmpty(find))
+        {
+            Console.WriteLine("Search word cannot be empty!");
+            return;
+        }
 
-        Console.WriteLine("Loaded array:");
-        foreach (int number in loaded)
-            Console.WriteLine(number);
+        string text = File.ReadAllText(path);
+        string pattern = @"\b" + Regex.Escape(find) + @"\b";
+        int count = Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;
+
+        string result = Regex.Replace(text, pattern, replace, RegexOptions.IgnoreCase);
+        File.WriteAllText("result.txt", result);
+
+        Console.WriteLine("Replacements: " + count);
+        Console.WriteLine("Result saved to result.txt");
     }
 }
