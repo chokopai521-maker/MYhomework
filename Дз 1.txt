@@ -1,0 +1,72 @@
+class Song
+{
+    public string Title { get; set; } = "";
+    public string Duration { get; set; } = "";
+    public string Style { get; set; } = "";
+}
+
+class Album
+{
+    public string Title { get; set; } = "";
+    public string Performer { get; set; } = "";
+    public int Year { get; set; }
+    public string Duration { get; set; } = "";
+    public string Studio { get; set; } = "";
+    public List<Song> Songs { get; set; } = new List<Song>();
+}
+
+class Program
+{
+    static void Main()
+    {
+        Album album = new Album();
+
+        Console.Write("Введіть назву альбому: ");
+        album.Title = Console.ReadLine() ?? "";
+        Console.Write("Введіть виконавця: ");
+        album.Performer = Console.ReadLine() ?? "";
+        Console.Write("Введіть рік випуску: ");
+        int.TryParse(Console.ReadLine(), out int year);
+        album.Year = year;
+        Console.Write("Введіть тривалість альбому: ");
+        album.Duration = Console.ReadLine() ?? "";
+        Console.Write("Введіть студію: ");
+        album.Studio = Console.ReadLine() ?? "";
+
+        Console.Write("Скільки пісень додати? ");
+        int.TryParse(Console.ReadLine(), out int count);
+
+        for (int i = 0; i < count; i++)
+        {
+            Song song = new Song();
+            Console.Write("Назва пісні: ");
+            song.Title = Console.ReadLine() ?? "";
+            Console.Write("Тривалість пісні: ");
+            song.Duration = Console.ReadLine() ?? "";
+            Console.Write("Стиль пісні: ");
+            song.Style = Console.ReadLine() ?? "";
+            album.Songs.Add(song);
+        }
+
+        string json = JsonSerializer.Serialize(
+            album, new JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText("album_with_songs.json", json);
+        Console.WriteLine("Альбом збережено у файл album_with_songs.json.");
+
+        string loadedJson = File.ReadAllText("album_with_songs.json");
+        Album? loadedAlbum = JsonSerializer.Deserialize<Album>(loadedJson);
+
+        if (loadedAlbum != null)
+        {
+            Console.WriteLine("\nАльбом: " + loadedAlbum.Title);
+            Console.WriteLine("Виконавець: " + loadedAlbum.Performer);
+            Console.WriteLine("Рік: " + loadedAlbum.Year);
+            Console.WriteLine("Тривалість: " + loadedAlbum.Duration);
+            Console.WriteLine("Студія: " + loadedAlbum.Studio);
+            Console.WriteLine("\nПісні:");
+
+            foreach (Song song in loadedAlbum.Songs)
+                Console.WriteLine(song.Title + " | " + song.Duration + " | " + song.Style);
+        }
+    }
+}
