@@ -1,0 +1,87 @@
+using System;
+using System.IO;
+
+class Logger
+{
+    private bool writeToFile;
+    private bool writeToConsole;
+
+    public Logger(bool console, bool file)
+    {
+        writeToConsole = console;
+        writeToFile = file;
+    }
+
+    public void Log(string message, bool seriousError = false)
+    {
+        if (writeToConsole || seriousError)
+            Console.WriteLine(message);
+
+        if (writeToFile || seriousError)
+            File.AppendAllText("log.txt", message + Environment.NewLine);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Оберіть логування:");
+        Console.WriteLine("1 - онли консоль");
+        Console.WriteLine("2 - онли файлы");
+        Console.WriteLine("3 - консоль и файлы");
+
+        string choice = Console.ReadLine() ?? "";
+        bool console = choice == "1" || choice == "3";
+        bool file = choice == "2" || choice == "3";
+        Logger logger = new Logger(console, file);
+
+        try
+        {
+            Console.Write("Первое число: ");
+            double a = Convert.ToDouble(Console.ReadLine());
+            Console.Write("Друге число: ");
+            double b = Convert.ToDouble(Console.ReadLine());
+            Console.WriteLine("Выбери операцию: +, -, *, /, %, ^");
+            string operation = Console.ReadLine() ?? "";
+            double result;
+
+            switch (operation)
+            {
+                case "+": result = a + b; break;
+                case "-": result = a - b; break;
+                case "*": result = a * b; break;
+                case "/":
+                    if (b == 0)
+                    {
+                        logger.Log("Опасная ошибка: деление на ноль.", true);
+                        return;
+                    }
+                    result = a / b;
+                    break;
+                case "%":
+                    if (b == 0)
+                    {
+                        logger.Log("Опасная ошибка деления нуля.", true);
+                        return;
+                    }
+                    result = a % b;
+                    break;
+                case "^": result = Math.Pow(a, b); break;
+                default:
+                    logger.Log("Неизвестная ошибка.");
+                    return;
+            }
+
+            logger.Log("Результат: " + result);
+        }
+        catch (FormatException)
+        {
+            logger.Log("Ошибка введите число.");
+        }
+        catch (Exception ex)
+        {
+            logger.Log("Опасная ошибка: " + ex.Message, true);
+        }
+    }
+}
