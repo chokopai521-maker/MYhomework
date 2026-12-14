@@ -1,0 +1,312 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace ProjectSnake
+{
+    public partial class Form1 : Form
+    {
+        private const int TileSize = 20;
+        private const int GridWidth = 30;
+        private const int GridHeight = 20;
+
+        private List<Point> playerSnake = new List<Point>();
+        private List<Point> enemySnake = new List<Point>();
+        private Point food;
+
+        // Два портала для телепортации
+        private Point portal1;
+        private Point portal2;
+
+        private int dirX = 1, dirY = 0;
+        private int enemyDirX = -1, enemyDirY = 0;
+
+        private int score = 0;
+        private bool isGameOver = false;
+        private Random rand = new Random();
+        private System.Windows.Forms.Timer gameTimer = new System.Windows.Forms.Timer();
+
+        public Form1()
+        {
+            InitializeComponent();
+
+            this.Text = "2D Змейка с порталами";
+            this.ClientSize = new Size(GridWidth * TileSize, GridHeight * TileSize);
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+            this.DoubleBuffered = true;
+            this.KeyPreview = true;
+
+            gameTimer.Interval = 120;
+            gameTimer.Tick += GameLoop;
+
+            this.KeyDown += OnKeyDown;
+            this.Paint += OnPaint;
+
+            StartGame();
+        }
+
+        private void StartGame()
+        {
+            playerSnake.Clear();
+            score = 0;
+            isGameOver = false;
+            dirX = 1;
+            dirY = 0;
+
+            playerSnake.Add(new Point(5, 10));
+            playerSnake.Add(new Point(4, 10));
+            playerSnake.Add(new Point(3, 10));
+
+            SpawnEnemy();
+            SpawnPortals();
+            SpawnFood();
+            gameTimer.Start();
+        }
+
+        private void SpawnEnemy()
+        {
+            enemySnake.Clear();
+            enemyDirX = -1;
+            enemyDirY = 0;
+
+            // Спавним врага в правой части поля
+            int startY = rand.Next(2, GridHeight - 2);
+            enemySnake.Add(new Point(GridWidth - 5, startY));
+            enemySnake.Add(new Point(GridWidth - 4, startY));
+            enemySnake.Add(new Point(GridWidth - 3, startY));
+        }
+
+        private void SpawnPortals()
+        {
+            portal1 = GetFreeCell();
+            while (true)
+            {
+                portal2 = GetFreeCell();
+                if (portal2 != portal1) break;
+            }
+        }
+
+        private void SpawnFood()
+        {
+            food = GetFreeCell();
+        }
+
+        // Поиск свободной клетки на карте
+        private Point GetFreeCell()
+        {
+            while (true)
+            {
+                Point p = new Point(rand.Next(1, GridWidth - 1), rand.Next(1, GridHeight - 1));
+                if (!playerSnake.Contains(p) && !enemySnake.Contains(p) && p != portal1 && p != portal2 && p != food)
+                {
+                    return p;
+                }
+            }
+        }
+
+        private void GameLoop(object sender, EventArgs e)
+        {
+            if (isGameOver) return;
+
+            MovePlayer();
+            if (!isGameOver)
+            {
+                MoveEnemy();
+            }
+
+            this.Invalidate();
+        }
+
+        private void MovePlayer()
+        {
+            Point head = playerSnake[0];
+            int newX = head.X + dirX;
+            int newY = head.Y + dirY;
+
+            //  Проверка столкновения со стеной
+            if (newX < 0 || newX >= GridWidth || newY < 0 || newY >= GridHeight)
+            {
+                EndGame();
+                return;
+            }
+
+            Point newHead = new Point(newX, newY);
+
+            //  Телепортация через порталы
+            if (newHead == portal1)
+            {
+                newHead = new Point(portal2.X + dirX, portal2.Y + dirY);
+            }
+            else if (newHead == portal2)
+            {
+                newHead = new Point(portal1.X + dirX, portal1.Y + dirY);
+            }
+
+            // Повторная проверка стены, если портал выкинул за край карты
+            if (newHead.X < 0 || newHead.X >= GridWidth || newHead.Y < 0 || newHead.Y >= GridHeight)
+            {
+                EndGame();
+                return;
+            }
+
+            //  Проверка столкновения с противником
+            if (enemySnake.Contains(newHead))
+            {
+                EndGame();
+                return;
+            }
+
+            //  Проверка столкновения с самим собой
+            for (int i = 1; i < playerSnake.Count; i++)
+            {
+                if (newHead == playerSnake[i])
+                {
+                    EndGame();
+                    return;
+                }
+            }
+
+            playerSnake.Insert(0, newHead);
+
+            if (newHead == food)
+            {
+                score += 10;
+                SpawnFood();
+            }
+            else
+            {
+                playerSnake.RemoveAt(playerSnake.Count - 1);
+            }
+        }
+
+        private void MoveEnemy()
+        {
+            Point head = enemySnake[0];
+
+            // ИИ враг
+            if (head.X < food.X && enemyDirX != -1) { enemyDirX = 1; enemyDirY = 0; }
+            else if (head.X > food.X && enemyDirX != 1) { enemyDirX = -1; enemyDirY = 0; }
+            else if (head.Y < food.Y && enemyDirY != -1) { enemyDirX = 0; enemyDirY = 1; }
+            else if (head.Y > food.Y && enemyDirY != 1) { enemyDirX = 0; enemyDirY = -1; }
+
+            int newX = head.X + enemyDirX;
+            int newY = head.Y + enemyDirY;
+            Point newHead = new Point(newX, newY);
+
+            // Телепортация врага через порталы
+            if (newHead == portal1)
+            {
+                newHead = new Point(portal2.X + enemyDirX, portal2.Y + enemyDirY);
+            }
+            else if (newHead == portal2)
+            {
+                newHead = new Point(portal1.X + enemyDirX, portal1.Y + enemyDirY);
+            }
+
+            // Если враг врезался в стену или в тебя
+            bool hitWall = newHead.X < 0 || newHead.X >= GridWidth || newHead.Y < 0 || newHead.Y >= GridHeight;
+            bool hitPlayer = playerSnake.Contains(newHead);
+
+            if (hitWall || hitPlayer)
+            {
+                if (hitPlayer)
+                {
+                    score += 50; // +50 очков за то что враг врезался в тебя
+                }
+                SpawnEnemy(); // Враг возрождается
+                return;
+            }
+
+            enemySnake.Insert(0, newHead);
+
+            if (newHead == food)
+            {
+                SpawnFood();
+            }
+            else
+            {
+                enemySnake.RemoveAt(enemySnake.Count - 1);
+            }
+        }
+
+        private void EndGame()
+        {
+            isGameOver = true;
+            gameTimer.Stop();
+            this.Invalidate();
+        }
+
+        private void OnKeyDown(object sender, KeyEventArgs e)
+        {
+            if ((e.KeyCode == Keys.Up || e.KeyCode == Keys.W) && dirY != 1)
+            {
+                dirX = 0; dirY = -1;
+            }
+            else if ((e.KeyCode == Keys.Down || e.KeyCode == Keys.S) && dirY != -1)
+            {
+                dirX = 0; dirY = 1;
+            }
+            else if ((e.KeyCode == Keys.Left || e.KeyCode == Keys.A) && dirX != 1)
+            {
+                dirX = -1; dirY = 0;
+            }
+            else if ((e.KeyCode == Keys.Right || e.KeyCode == Keys.D) && dirX != -1)
+            {
+                dirX = 1; dirY = 0;
+            }
+            else if (e.KeyCode == Keys.R && isGameOver)
+            {
+                StartGame();
+            }
+        }
+
+        private void OnPaint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Color.FromArgb(25, 25, 30));
+
+            // смертельные стены по краям
+            g.DrawRectangle(new Pen(Color.Crimson, 3), 0, 0, this.ClientSize.Width - 1, this.ClientSize.Height - 1);
+
+            // порталы
+            g.FillEllipse(Brushes.DeepSkyBlue, portal1.X * TileSize, portal1.Y * TileSize, TileSize, TileSize);
+            g.DrawEllipse(new Pen(Color.White, 2), portal1.X * TileSize, portal1.Y * TileSize, TileSize, TileSize);
+
+            g.FillEllipse(Brushes.MediumOrchid, portal2.X * TileSize, portal2.Y * TileSize, TileSize, TileSize);
+            g.DrawEllipse(new Pen(Color.White, 2), portal2.X * TileSize, portal2.Y * TileSize, TileSize, TileSize);
+
+            // еда
+            g.FillEllipse(Brushes.Red, food.X * TileSize, food.Y * TileSize, TileSize, TileSize);
+
+            // змейка игрока
+            for (int i = 0; i < playerSnake.Count; i++)
+            {
+                Brush brush = (i == 0) ? Brushes.LightGreen : Brushes.Green;
+                g.FillRectangle(brush, playerSnake[i].X * TileSize, playerSnake[i].Y * TileSize, TileSize - 1, TileSize - 1);
+            }
+
+            //вражеская змейка
+            for (int i = 0; i < enemySnake.Count; i++)
+            {
+                Brush brush = (i == 0) ? Brushes.Gold : Brushes.OrangeRed;
+                g.FillRectangle(brush, enemySnake[i].X * TileSize, enemySnake[i].Y * TileSize, TileSize - 1, TileSize - 1);
+            }
+
+            // Счет
+            g.DrawString($"Счет: {score}", new Font("Arial", 12, FontStyle.Bold), Brushes.White, 10, 10);
+
+            // Экран проигрыша
+            if (isGameOver)
+            {
+                string gameOverText = $"Игра окончена! Счет: {score}\nНажми R, чтобы начать заново";
+                Font font = new Font("Arial", 16, FontStyle.Bold);
+                SizeF textSize = g.MeasureString(gameOverText, font);
+                g.DrawString(gameOverText, font, Brushes.White,
+                    (this.ClientSize.Width - textSize.Width) / 2,
+(this.ClientSize.Height - textSize.Height) / 2);
+            }
+        }
+    }
+}
