@@ -1,0 +1,163 @@
+// Company.cs
+class Company
+{
+    public string Name { get; set; } = "";
+    public string Owner { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string Activity { get; set; } = "";
+
+    public override string ToString()
+    {
+        return $"Name: {Name}\nOwner: {Owner}\nPhone: {Phone}\nAddress: {Address}\nActivity: {Activity}";
+    }
+}
+
+// DirectoryBook.cs
+using System.Text.Json;
+
+class DirectoryBook
+{
+    private readonly string fileName = "companies.json";
+    private List<Company> companies = new List<Company>();
+
+    public DirectoryBook()
+    {
+        Load();
+    }
+
+    public void Add(Company company)
+    {
+        companies.Add(company);
+        Save();
+    }
+
+    public void ShowAll()
+    {
+        if (companies.Count == 0)
+        {
+            Console.WriteLine("Directory is empty.");
+            return;
+        }
+
+        foreach (Company company in companies)
+        {
+            Console.WriteLine("--------------------");
+            Console.WriteLine(company);
+        }
+    }
+
+    public void Search(string value, string field)
+    {
+        List<Company> result = field switch
+        {
+            "name" => companies.Where(c => c.Name.Contains(value, StringComparison.OrdinalIgnoreCase)).ToList(),
+            "owner" => companies.Where(c => c.Owner.Contains(value, StringComparison.OrdinalIgnoreCase)).ToList(),
+            "phone" => companies.Where(c => c.Phone.Contains(value, StringComparison.OrdinalIgnoreCase)).ToList(),
+            "activity" => companies.Where(c => c.Activity.Contains(value, StringComparison.OrdinalIgnoreCase)).ToList(),
+            _ => new List<Company>()
+        };
+
+        if (result.Count == 0)
+        {
+            Console.WriteLine("Nothing found.");
+            return;
+        }
+
+        foreach (Company company in result)
+        {
+            Console.WriteLine("--------------------");
+            Console.WriteLine(company);
+        }
+    }
+
+    private void Save()
+    {
+        string json = JsonSerializer.Serialize(companies, new JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(fileName, json);
+    }
+
+    private void Load()
+    {
+        if (!File.Exists(fileName))
+        {
+            companies = new List<Company>();
+            return;
+        }
+
+        string json = File.ReadAllText(fileName);
+        companies = JsonSerializer.Deserialize<List<Company>>(json) ?? new List<Company>();
+    }
+}
+
+// Program.cs
+class Program
+{
+    static void Main()
+    {
+        DirectoryBook directory = new DirectoryBook();
+
+        while (true)
+        {
+            Console.WriteLine("\n1 - Show all");
+            Console.WriteLine("2 - Add company");
+            Console.WriteLine("3 - Search by name");
+            Console.WriteLine("4 - Search by owner");
+            Console.WriteLine("5 - Search by phone");
+            Console.WriteLine("6 - Search by activity");
+            Console.WriteLine("0 - Exit");
+            Console.Write("Choose: ");
+
+            string choice = Console.ReadLine() ?? "";
+
+            if (choice == "0")
+                break;
+
+            if (choice == "1")
+            {
+                directory.ShowAll();
+            }
+            else if (choice == "2")
+            {
+                Company company = new Company();
+
+                Console.Write("Company name: ");
+                company.Name = Console.ReadLine() ?? "";
+
+                Console.Write("Owner: ");
+                company.Owner = Console.ReadLine() ?? "";
+
+                Console.Write("Phone: ");
+                company.Phone = Console.ReadLine() ?? "";
+
+                Console.Write("Address: ");
+                company.Address = Console.ReadLine() ?? "";
+
+                Console.Write("Activity: ");
+                company.Activity = Console.ReadLine() ?? "";
+
+                directory.Add(company);
+                Console.WriteLine("Company added.");
+            }
+            else if (choice == "3" || choice == "4" || choice == "5" || choice == "6")
+            {
+                Console.Write("Enter search text: ");
+                string value = Console.ReadLine() ?? "";
+
+                string field = choice switch
+                {
+                    "3" => "name",
+                    "4" => "owner",
+                    "5" => "phone",
+                    _ => "activity"
+                };
+
+                directory.Search(value, field);
+            }
+            else
+            {
+                Console.WriteLine("Wrong choice.");
+            }
+        }
+    }
+}
