@@ -1,0 +1,105 @@
+using System;
+
+class EmptyListException : Exception
+{
+    public EmptyListException(string message) : base(message) { }
+}
+
+class Node
+{
+    public int Data;
+    public Node? Next;
+
+    public Node(int data)
+    {
+        Data = data;
+        Next = null;
+    }
+}
+
+class SinglyLinkedList
+{
+    private Node? head;
+
+    public void Add(int value)
+    {
+        Node newNode = new Node(value);
+
+        if (head == null)
+        {
+            head = newNode;
+            return;
+        }
+
+        Node current = head;
+        while (current.Next != null)
+        {
+            current = current.Next;
+        }
+
+        current.Next = newNode;
+    }
+
+    public void RemoveFirst()
+    {
+        if (head == null)
+        {
+            throw new EmptyListException("The list is empty.");
+        }
+
+        head = head.Next;
+    }
+
+    public void Show()
+    {
+        if (head == null)
+        {
+            Console.WriteLine("The list is empty.");
+            return;
+        }
+
+        Node? current = head;
+        while (current != null)
+        {
+            Console.Write(current.Data + " ");
+            current = current.Next;
+        }
+
+        Console.WriteLine();
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        SinglyLinkedList list = new SinglyLinkedList();
+
+        try
+        {
+            list.RemoveFirst();
+        }
+        catch (EmptyListException ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
+        }
+
+        list.Add(10);
+        list.Add(20);
+        list.Add(30);
+
+        Console.WriteLine("List:");
+        list.Show();
+
+        try
+        {
+            list.RemoveFirst();
+            Console.WriteLine("After removing first element:");
+            list.Show();
+        }
+        catch (EmptyListException ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
+        }
+    }
+}
