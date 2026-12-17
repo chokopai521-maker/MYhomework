@@ -1,0 +1,86 @@
+// ICoffee.cs
+interface ICoffee
+{
+    string GetDescription();
+    decimal GetCost();
+}
+
+// Espresso.cs
+class Espresso : ICoffee
+{
+    public string GetDescription()
+    {
+        return "Еспресо";
+    }
+
+    public decimal GetCost()
+    {
+        return 50;
+    }
+}
+
+// CoffeeDecorator.cs
+abstract class CoffeeDecorator : ICoffee
+{
+    protected ICoffee coffee;
+
+    public CoffeeDecorator(ICoffee coffee)
+    {
+        this.coffee = coffee;
+    }
+
+    public virtual string GetDescription()
+    {
+        return coffee.GetDescription();
+    }
+
+    public virtual decimal GetCost()
+    {
+        return coffee.GetCost();
+    }
+}
+
+// MilkDecorator.cs
+class MilkDecorator : CoffeeDecorator
+{
+    public MilkDecorator(ICoffee coffee) : base(coffee) { }
+
+    public override string GetDescription()
+    {
+        return coffee.GetDescription() + ", молоко";
+    }
+
+    public override decimal GetCost()
+    {
+        return coffee.GetCost() + 15;
+    }
+}
+
+// SyrupDecorator.cs
+class SyrupDecorator : CoffeeDecorator
+{
+    public SyrupDecorator(ICoffee coffee) : base(coffee) { }
+
+    public override string GetDescription()
+    {
+        return coffee.GetDescription() + ", сироп";
+    }
+
+    public override decimal GetCost()
+    {
+        return coffee.GetCost() + 20;
+    }
+}
+
+// Program.cs
+class Program
+{
+    static void Main()
+    {
+        ICoffee order = new Espresso();
+        order = new MilkDecorator(order);
+        order = new SyrupDecorator(order);
+
+        Console.WriteLine(order.GetDescription() + " — " + order.GetCost() + " грн");
+    }
+}
